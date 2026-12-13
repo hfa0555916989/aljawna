@@ -79,10 +79,9 @@ export default async function BeneficiaryPage({ params }: Params) {
 
           <p className="mt-5 border-t border-line pt-4 text-sm text-ink">
             حوّلت؟ ارفع الإيصال ليدخل الإحصائيات فورًا.{' '}
-            {/* الرفع يخدمه Laravel: يوجّه المسجَّل إلى النموذج، وغير المسجَّل إلى الدخول أولًا. */}
-            <a href={`/transfers?beneficiary=${beneficiary.id}`} className={`inline-flex min-h-11 items-center font-semibold text-pri underline-offset-4 hover:underline ${focusRing}`}>
+            <Link href={`/transfers?beneficiary=${beneficiary.id}`} className={`inline-flex min-h-11 items-center font-semibold text-pri underline-offset-4 hover:underline ${focusRing}`}>
               ارفع الإيصال
-            </a>
+            </Link>
           </p>
         </section>
       ) : (

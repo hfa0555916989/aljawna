@@ -2,11 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getBranding } from '@/lib/branding';
+import { currentUser } from '@/lib/auth/session';
 import { siteMenus } from '@/lib/data';
 import { DEFAULT_DESCRIPTION, googleSiteVerification, isIndexableEnvironment, siteUrl } from '@/lib/site';
 import './globals.css';
-
-export const revalidate = 60;
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' };
 
@@ -29,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const navLink = 'min-h-11 flex items-center px-2 text-ink hover:text-pri';
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [branding, menus] = await Promise.all([getBranding(), siteMenus()]);
+  const [branding, menus, user] = await Promise.all([getBranding(), siteMenus(), currentUser()]);
 
   return (
     <html lang="ar" dir="rtl">
@@ -52,9 +51,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   {link.label}
                 </a>
               ))}
-              {/* الدخول والتسجيل يخدمهما تطبيق Laravel على النطاق نفسه (انظر next.config.mjs). */}
-              <a href="/login" className={navLink}>الدخول</a>
-              <a href="/register" className={navLink}>إنشاء حساب</a>
+              {user ? (
+                <Link href="/dashboard" className={navLink}>لوحتي</Link>
+              ) : (
+                <>
+                  <Link href="/login" className={navLink}>الدخول</Link>
+                  <Link href="/register" className={navLink}>إنشاء حساب</Link>
+                </>
+              )}
             </nav>
           </div>
         </header>

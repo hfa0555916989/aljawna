@@ -2,23 +2,16 @@ const laravelOrigin = (process.env.LARAVEL_ORIGIN || '').replace(/\/+$/, '');
 const adminPath = (process.env.ADMIN_PATH || 'hq-7r3m9k').replace(/^\/+|\/+$/g, '');
 
 /**
- * المسارات التي يخدمها Laravel (الدخول واللوحات والرفع والجلسات). تُمرَّر عبر Vercel
+ * المسارات التي ما زال Laravel يخدمها (استعادة كلمة المرور، دعوات المشرفين، لوحة الإدارة، Livewire). تُمرَّر عبر Vercel
  * على النطاق نفسه، فتبقى روابط القوائم والأزرار (/login و/register...) صالحة دون تغيير.
  * بلا LARAVEL_ORIGIN لا تُفعَّل (مثلًا في التطوير المحلي للواجهة وحدها).
  */
 const laravelPaths = [
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset/:token',
   '/admin-reset/:token',
-  '/dashboard',
-  '/logout',
-  '/transfers',
-  '/my-transfers',
-  '/receipts/:id',
   '/join/:token',
   '/admin-join/:token',
+  '/forgot-password',
+  '/reset/:token',
   '/two-factor/:path*',
   '/livewire/:path*',
   '/livewire-:hash/:path*',
@@ -30,17 +23,21 @@ const laravelPaths = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingRoot: import.meta.dirname,
   poweredByHeader: false,
+  // حدّ جسم الطلب في Vercel 4.5MB (إيصال حتى 4MB).
+  experimental: { serverActions: { bodySizeLimit: '4.5mb' } },
   async rewrites() {
     if (!laravelOrigin) {
       return [];
     }
 
     return {
-      beforeFiles: laravelPaths.map((source) => ({
-        source,
-        destination: `${laravelOrigin}${source}`,
-      })),
+      beforeFiles: [
+        ...laravelPaths.map((source) => ({ source, destination: `${laravelOrigin}${source}` })),
+        // دخول المشرفين والمدير (تحقق بخطوتين) ما زال في Laravel؛ يُقدَّم هنا مؤقتًا حتى تُنقل لوحة الإدارة.
+        { source: '/staff-login', destination: `${laravelOrigin}/login` },
+      ],
     };
   },
   async headers() {
