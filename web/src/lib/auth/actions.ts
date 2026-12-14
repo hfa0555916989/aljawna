@@ -51,7 +51,7 @@ export async function loginAction(_: FormState, data: FormData): Promise<FormSta
 
   // المشرفون والمدير يدخلون من لوحة الإدارة (تحقق بخطوتين إلزامي) ولم تُنقل بعد.
   if (user.role !== 'user') {
-    return { values, errors: { phone: 'حسابات الإدارة والمشرفين تدخل من بوابة الإدارة: /staff-login' } };
+    return { values, errors: { phone: 'حسابات الإدارة تدخل من بوابة الإدارة: /staff-login' } };
   }
 
   await recordAttempt(user.phone, ip, true);
