@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, type ReactNode } from 'react';
-import { createBeneficiaryAction, staffLoginAction, updateBeneficiaryAction, type BeneficiaryFormState } from '@/lib/staff/actions';
+import { changePasswordAction, createBeneficiaryAction, staffLoginAction, updateBeneficiaryAction, type BeneficiaryFormState, type PasswordState } from '@/lib/staff/actions';
 import type { FormState } from '@/lib/auth/actions';
 
 const input =
@@ -73,6 +73,21 @@ export function BeneficiaryForm({ initial, id }: { initial?: BenValues; id?: str
       {t('recommended_deadline', 'الموعد المستحسن', { type: 'date', dir: 'ltr' })}
       {t('wedding_date', 'موعد الزواج', { type: 'date', dir: 'ltr' })}
       <button type="submit" disabled={pending} className={submit}>{id ? 'حفظ التعديلات' : 'إضافة المستفيد'}</button>
+    </form>
+  );
+}
+
+export function PasswordForm({ forced }: { forced: boolean }) {
+  const [state, action, pending] = useActionState<PasswordState, FormData>(changePasswordAction, {});
+
+  return (
+    <form action={action} noValidate className={box}>
+      {forced && <p role="status" className="rounded-[10px] border border-brass px-3 py-2 text-sm text-ink">كلمة المرور الحالية مؤقتة. غيّرها قبل المتابعة.</p>}
+      {state.error && <p role="alert" className="rounded-[10px] border border-bad px-3 py-2 text-sm text-bad">{state.error}</p>}
+      <Field id="current" label="كلمة المرور الحالية"><input {...p('current')} type="password" autoComplete="current-password" className={`${input} text-start`} /></Field>
+      <Field id="next" label="كلمة المرور الجديدة (12 حرفًا على الأقل)"><input {...p('next')} type="password" autoComplete="new-password" className={`${input} text-start`} /></Field>
+      <Field id="confirm" label="تأكيد كلمة المرور الجديدة"><input {...p('confirm')} type="password" autoComplete="new-password" className={`${input} text-start`} /></Field>
+      <button type="submit" disabled={pending} className={submit}>تغيير كلمة المرور</button>
     </form>
   );
 }

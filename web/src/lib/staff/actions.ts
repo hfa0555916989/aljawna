@@ -3,8 +3,8 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { audit } from '../audit';
-import { DUMMY_HASH, verifyPassword } from '../auth/password';
-import { clientIp, createSession } from '../auth/session';
+import { DUMMY_HASH, hashPassword, verifyPassword } from '../auth/password';
+import { clientIp, createSession, destroySession } from '../auth/session';
 import { lockedSeconds, recordAttempt } from '../auth/throttle';
 import { verifyTurnstile } from '../auth/turnstile';
 import type { FormState } from '../auth/actions';
@@ -216,4 +216,34 @@ export async function setUserActiveAction(data: FormData): Promise<void> {
   if (done.length) await transaction((tx) => audit(tx, admin.id, active ? 'user.activated' : 'user.deactivated', { type: 'user', id }));
 
   revalidatePath('/admin/users');
+}
+
+export type PasswordState = { error?: string };
+
+/** تغيير كلمة مرور المدير (إجباري بعد كلمة مؤقتة). يُسقط الجلسات الأخرى ويُنشئ جلسة جديدة لهذا الجهاز. */
+export async function changePasswordAction(_: PasswordState, data: FormData): Promise<PasswordState> {
+  const admin = await requireAdmin({ allowPasswordChange: true });
+  const current = String(data.get('current') ?? '');
+  const next = String(data.get('next') ?? '');
+  const confirm = String(data.get('confirm') ?? '');
+
+  const [row] = await query<{ password: string; phone: string }>('select password, phone from users where id = $1', [admin.id]);
+
+  if (!row || !(await verifyPassword(current, row.password))) return { error: 'كلمة المرور الحالية غير صحيحة.' };
+  if (next.length < 12) return { error: 'كلمة المرور الجديدة يجب ألا تقل عن 12 حرفًا.' };
+  if (next.length > 255) return { error: 'كلمة المرور طويلة جدًا.' };
+  if (next === current) return { error: 'اختر كلمة مرور مختلفة عن الحالية.' };
+  if (next.replace(/\D/g, '') === row.phone.replace(/\D/g, '') || normalizeSaudiPhone(next) === row.phone) return { error: 'كلمة المرور يجب ألا تساوي رقم الجوال.' };
+  if (next !== confirm) return { error: 'تأكيد كلمة المرور غير مطابق.' };
+
+  const [updated] = await query<{ session_epoch: number }>(
+    `update users set password = $1, must_change_password = false, session_epoch = session_epoch + 1, updated_at = ${NOW_RIYADH} where id = $2 returning session_epoch`,
+    [await hashPassword(next), admin.id],
+  );
+
+  await transaction((tx) => audit(tx, admin.id, 'user.password_changed', { type: 'user', id: admin.id }));
+  await destroySession();
+  await createSession(admin.id, updated.session_epoch);
+
+  redirect('/admin');
 }

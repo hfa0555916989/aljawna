@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/staff/auth';
 import type { Metadata } from 'next';
 import { query } from '@/lib/db';
 import { setUserActiveAction } from '@/lib/staff/actions';
@@ -5,6 +6,8 @@ import { setUserActiveAction } from '@/lib/staff/actions';
 export const metadata: Metadata = { title: 'المبادرون' };
 
 export default async function AdminUsers() {
+  await requireAdmin();
+
   const rows = await query<{ id: string; full_name: string; phone: string; is_active: boolean; transfers: string }>(
     `select u.id, u.full_name, u.phone, u.is_active, count(t.id) as transfers from users u left join transfers t on t.user_id=u.id where u.role='user' group by u.id order by u.id desc limit 500`,
   );

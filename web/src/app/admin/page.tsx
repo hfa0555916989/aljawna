@@ -1,8 +1,11 @@
+import { requireAdmin } from '@/lib/staff/auth';
 import Link from 'next/link';
 import { query } from '@/lib/db';
 import { formatMoney } from '@/lib/format';
 
 export default async function AdminHome() {
+  await requireAdmin();
+
   const [s] = await query<{ pending: string; active: string; closed: string; transfers: string; unreviewed: string; total: string; users: string }>(
     `select (select count(*) from beneficiaries where approved_at is null) pending,
             (select count(*) from beneficiaries where status='active' and approved_at is not null) active,

@@ -1,9 +1,12 @@
+import { requireAdmin } from '@/lib/staff/auth';
 import type { Metadata } from 'next';
 import { BeneficiaryForm } from '@/components/admin';
 
 export const metadata: Metadata = { title: 'إضافة مستفيد' };
 
-export default function NewBeneficiary() {
+export default async function NewBeneficiary() {
+  await requireAdmin();
+
   return (
     <>
       <h1 className="text-2xl font-bold text-ink">إضافة مستفيد</h1>
