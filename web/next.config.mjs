@@ -17,8 +17,6 @@ const laravelPaths = [
   '/livewire-:hash/:path*',
   '/build/:path*',
   '/storage/:path*',
-  `/${adminPath}`,
-  `/${adminPath}/:path*`,
 ];
 
 /** @type {import('next').NextConfig} */
@@ -28,15 +26,16 @@ const nextConfig = {
   // حدّ جسم الطلب في Vercel 4.5MB (إيصال حتى 4MB).
   experimental: { serverActions: { bodySizeLimit: '4.5mb' } },
   async rewrites() {
-    if (!laravelOrigin) {
-      return [];
-    }
+    // مسار الإدارة القديم (ADMIN_PATH) يُوجَّه إلى لوحة Next الجديدة تحت /admin.
+    const adminRewrites = [
+      { source: `/${adminPath}`, destination: '/admin' },
+      { source: `/${adminPath}/:path*`, destination: '/admin/:path*' },
+    ];
 
     return {
       beforeFiles: [
-        ...laravelPaths.map((source) => ({ source, destination: `${laravelOrigin}${source}` })),
-        // دخول المشرفين والمدير (تحقق بخطوتين) ما زال في Laravel؛ يُقدَّم هنا مؤقتًا حتى تُنقل لوحة الإدارة.
-        { source: '/staff-login', destination: `${laravelOrigin}/login` },
+        ...adminRewrites,
+        ...(laravelOrigin ? laravelPaths.map((source) => ({ source, destination: `${laravelOrigin}${source}` })) : []),
       ],
     };
   },

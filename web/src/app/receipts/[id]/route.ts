@@ -12,8 +12,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
   const [file] = await query<{ content: Buffer; content_type: string; path: string }>(
     `select f.content, f.content_type, f.path from transfers t join receipt_files f on f.path = t.receipt_path
-     where t.id = $1 and t.user_id = $2`,
-    [id, user.id],
+     where t.id = $1 and ($3 or t.user_id = $2)`,
+    [id, user.id, user.role === 'admin'],
   );
 
   if (!file) return new NextResponse('Not found', { status: 404 });
