@@ -22,3 +22,6 @@ create table if not exists receipt_files (
 );
 
 -- حدّ محاولات التسجيل/الاسترداد لكل IP يُحسب من users وlogin_attempts الموجودين؛ لا جدول إضافي.
+
+-- كلمة مرور مؤقتة: يُجبر صاحب الحساب على تغييرها عند أول دخول (يُضبط عند إنشاء المدير الأول).
+alter table users add column if not exists must_change_password boolean not null default false;

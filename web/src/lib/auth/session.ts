@@ -9,7 +9,7 @@ const lifetimeMinutes = () => Number(process.env.SESSION_LIFETIME_MINUTES ?? 120
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
-export type SessionUser = { id: number; full_name: string; phone: string; role: 'user' | 'supervisor' | 'admin' };
+export type SessionUser = { id: number; full_name: string; phone: string; role: 'user' | 'supervisor' | 'admin'; mustChangePassword: boolean };
 
 export async function clientIp(): Promise<string> {
   const h = await headers();
@@ -55,8 +55,8 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
     return null;
   }
 
-  const [row] = await query<SessionUser & { epoch: number; session_epoch: number; is_active: boolean }>(
-    `select u.id, u.full_name, u.phone, u.role, u.is_active, u.session_epoch, s.epoch
+  const [row] = await query<SessionUser & { epoch: number; session_epoch: number; is_active: boolean; must_change_password: boolean }>(
+    `select u.id, u.full_name, u.phone, u.role, u.is_active, u.session_epoch, u.must_change_password, s.epoch
      from web_sessions s join users u on u.id = s.user_id
      where s.id = $1 and s.expires_at > now()`,
     [sha256(token)],
@@ -66,5 +66,5 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
     return null;
   }
 
-  return { id: Number(row.id), full_name: row.full_name, phone: row.phone, role: row.role };
+  return { id: Number(row.id), full_name: row.full_name, phone: row.phone, role: row.role, mustChangePassword: row.must_change_password };
 });

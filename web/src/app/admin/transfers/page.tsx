@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/staff/auth';
 import type { Metadata } from 'next';
 import { query } from '@/lib/db';
 import { formatMoney } from '@/lib/format';
@@ -8,6 +9,8 @@ export const metadata: Metadata = { title: 'الحوالات' };
 const STATE: Record<string, string> = { not_reviewed: 'بلا مراجعة', matched: 'مطابقة', commented: 'عليها تعليق', final_reviewed: 'مراجعة نهائية' };
 
 export default async function AdminTransfers() {
+  await requireAdmin();
+
   const rows = await query<{ id: string; amount: string; transferred_on: string; review_state: string; is_repeated: boolean; receipt_path: string | null; full_name: string; display_name: string }>(
     `select t.id, t.amount, t.transferred_on, t.review_state, t.is_repeated, t.receipt_path, u.full_name, b.display_name
      from transfers t join users u on u.id=t.user_id join beneficiaries b on b.id=t.beneficiary_id order by t.id desc limit 200`,

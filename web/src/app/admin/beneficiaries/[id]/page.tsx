@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/staff/auth';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BeneficiaryForm } from '@/components/admin';
@@ -7,6 +8,8 @@ import { beneficiaryStateAction } from '@/lib/staff/actions';
 export const metadata: Metadata = { title: 'تعديل مستفيد' };
 
 export default async function EditBeneficiary({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
+
   const { id } = await params;
 
   if (!/^[1-9]\d{0,17}$/.test(id)) notFound();
