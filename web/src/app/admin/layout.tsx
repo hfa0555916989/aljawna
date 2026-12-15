@@ -7,7 +7,7 @@ import { requireAdmin } from '@/lib/staff/auth';
 export const metadata: Metadata = { title: { default: 'لوحة الإدارة', template: '%s — الإدارة' }, robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-const links: [string, string][] = [['/admin', 'الرئيسية'], ['/admin/beneficiaries', 'المستفيدون'], ['/admin/transfers', 'الحوالات'], ['/admin/users', 'المبادرون'], ['/admin/password', 'كلمة المرور']];
+const links: [string, string][] = [['/admin', 'الرئيسية'], ['/admin/beneficiaries', 'المستفيدون'], ['/admin/transfers', 'الحوالات'], ['/admin/pages', 'الصفحات'], ['/admin/menus', 'القوائم'], ['/admin/users', 'المبادرون'], ['/admin/password', 'كلمة المرور']];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireAdmin({ allowPasswordChange: true });
